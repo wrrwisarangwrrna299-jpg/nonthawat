@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#164a8a">
+    <title>จัดการร้าน | BLUE BITE</title>
+    <link rel="stylesheet" href="/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="/admin.js" defer></script>
+</head>
+<body>
+    <main>
+        <section class="login-screen" id="loginScreen">
+            <a class="brand" href="/">BLUE<span>BITE.</span></a>
+            <div class="login-card">
+                <div class="login-icon"><i class="fa-solid fa-lock"></i></div>
+                <span class="eyebrow">BLUE BITE ADMIN</span>
+                <h1>ยินดีต้อนรับ</h1>
+                <p>เข้าสู่ระบบเพื่อจัดการร้านและคำสั่งซื้อ</p>
+                <form id="loginForm">
+                    <label for="adminPassword">รหัสผ่านแอดมิน</label>
+                    <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+                    <p class="form-error" id="loginError" role="alert"></p>
+                    <button class="button button-primary login-submit" type="submit">
+                        เข้าสู่ระบบ <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+                <a class="back-link" href="/">กลับไปหน้าร้าน</a>
+            </div>
+        </section>
+
+        <div class="admin-app" id="adminApp" hidden>
+            <aside class="sidebar">
+                <a class="brand" href="/">BLUE<span>BITE.</span></a>
+                <div class="sidebar-caption">ร้านค้าของคุณ</div>
+                <nav class="side-nav" aria-label="เมนูแอดมิน">
+                    <button class="side-link active" data-view="dashboard" type="button">
+                        <i class="fa-solid fa-chart-pie"></i> ภาพรวม
+                    </button>
+                    <button class="side-link" data-view="products" type="button">
+                        <i class="fa-solid fa-utensils"></i> จัดการเมนู
+                    </button>
+                    <button class="side-link" data-view="orders" type="button">
+                        <i class="fa-solid fa-receipt"></i> คำสั่งซื้อ
+                        <span class="nav-count" id="pendingBadge">0</span>
+                    </button>
+                </nav>
+                <div class="sidebar-bottom">
+                    <a class="side-link store-link" href="/"><i class="fa-solid fa-arrow-up-right-from-square"></i> ดูหน้าร้าน</a>
+                    <button class="side-link logout-link" id="logoutButton" type="button">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> ออกจากระบบ
+                    </button>
+                </div>
+            </aside>
+
+            <div class="admin-main">
+                <header class="topbar">
+                    <div>
+                        <p class="eyebrow">BLUE BITE / ADMIN</p>
+                        <h1 id="pageTitle">ภาพรวมร้าน</h1>
+                    </div>
+                    <div class="admin-user">
+                        <span class="avatar"><i class="fa-solid fa-user"></i></span>
+                        <span><strong>ผู้ดูแลร้าน</strong><small>Administrator</small></span>
+                    </div>
+                </header>
+
+                <div class="content">
+                    <p class="notice" id="appNotice" role="status"></p>
+
+                    <section class="admin-view" id="dashboardView">
+                        <div class="welcome-row">
+                            <div>
+                                <h2>สวัสดี, แอดมิน <span>👋</span></h2>
+                                <p>ภาพรวมการจัดการร้าน BLUE BITE</p>
+                            </div>
+                            <button class="button button-light" data-go="orders" type="button">
+                                ดูคำสั่งซื้อ <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="stats-grid">
+                            <article class="stat-card">
+                                <span class="stat-icon blue"><i class="fa-solid fa-baht-sign"></i></span>
+                                <span class="stat-label">ยอดขายสุทธิ</span>
+                                <strong id="revenueStat">฿0</strong>
+                                <small>ไม่รวมคำสั่งซื้อที่ยกเลิก</small>
+                            </article>
+                            <article class="stat-card">
+                                <span class="stat-icon violet"><i class="fa-solid fa-receipt"></i></span>
+                                <span class="stat-label">คำสั่งซื้อทั้งหมด</span>
+                                <strong id="ordersStat">0</strong>
+                                <small>รายการที่บันทึกในระบบ</small>
+                            </article>
+                            <article class="stat-card">
+                                <span class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></span>
+                                <span class="stat-label">รอดำเนินการ</span>
+                                <strong id="pendingStat">0</strong>
+                                <small>คำสั่งซื้อที่ยังไม่เริ่มทำ</small>
+                            </article>
+                            <article class="stat-card">
+                                <span class="stat-icon teal"><i class="fa-solid fa-burger"></i></span>
+                                <span class="stat-label">เมนูที่เปิดขาย</span>
+                                <strong id="productsStat">0</strong>
+                                <small>รายการในหน้าร้าน</small>
+                            </article>
+                        </div>
+
+                        <section class="panel">
+                            <div class="panel-heading">
+                                <div><h2>คำสั่งซื้อล่าสุด</h2><p>อัปเดตสถานะได้ที่หน้าคำสั่งซื้อ</p></div>
+                                <button class="text-button" data-go="orders" type="button">ดูทั้งหมด <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>เลขที่ / วันที่</th><th>ลูกค้า</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead>
+                                    <tbody id="recentOrdersBody"></tbody>
+                                </table>
+                                <div class="empty-state" id="recentOrdersEmpty" hidden>ยังไม่มีคำสั่งซื้อ</div>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section class="admin-view" id="productsView" hidden>
+                        <div class="page-intro">
+                            <div><h2>จัดการเมนู</h2><p>เพิ่ม แก้ไข หรือนำเมนูออกจากหน้าร้าน</p></div>
+                            <button class="button button-primary" id="addProductButton" type="button">
+                                <i class="fa-solid fa-plus"></i> เพิ่มเมนู
+                            </button>
+                        </div>
+                        <section class="panel">
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>เมนู</th><th>หมวดหมู่</th><th>ราคา</th><th>ป้าย</th><th>จัดการ</th></tr></thead>
+                                    <tbody id="productsBody"></tbody>
+                                </table>
+                                <div class="empty-state" id="productsEmpty" hidden>ยังไม่มีเมนูในร้าน</div>
+                            </div>
+                        </section>
+                    </section>
+
+                    <section class="admin-view" id="ordersView" hidden>
+                        <div class="page-intro">
+                            <div><h2>คำสั่งซื้อ</h2><p>ตรวจสอบข้อมูลลูกค้าและอัปเดตสถานะคำสั่งซื้อ</p></div>
+                            <button class="button button-light" id="refreshOrdersButton" type="button">
+                                <i class="fa-solid fa-rotate"></i> รีเฟรช
+                            </button>
+                        </div>
+                        <section class="panel">
+                            <div class="table-wrap">
+                                <table class="orders-table">
+                                    <thead><tr><th>คำสั่งซื้อ</th><th>ลูกค้า</th><th>รายการ</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead>
+                                    <tbody id="ordersBody"></tbody>
+                                </table>
+                                <div class="empty-state" id="ordersEmpty" hidden>ยังไม่มีคำสั่งซื้อ</div>
+                            </div>
+                        </section>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-backdrop" id="productModal" hidden>
+            <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+                <div class="modal-heading">
+                    <div><span class="eyebrow">MENU EDITOR</span><h2 id="productModalTitle">เพิ่มเมนู</h2></div>
+                    <button class="icon-button" id="closeProductModal" type="button" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="productForm">
+                    <input id="productId" type="hidden">
+                    <label for="productName">ชื่อเมนู</label>
+                    <input id="productName" name="name" maxlength="100" required>
+                    <label for="productDescription">รายละเอียด</label>
+                    <textarea id="productDescription" name="description" rows="2" maxlength="500"></textarea>
+                    <div class="form-columns">
+                        <div><label for="productPrice">ราคา (บาท)</label><input id="productPrice" name="price" type="number" min="1" max="1000000" step="1" required></div>
+                        <div>
+                            <label for="productCategory">หมวดหมู่</label>
+                            <select id="productCategory" name="category" required>
+                                <option value="sandwich">แซนด์วิช</option>
+                                <option value="snack">ของกินเล่น</option>
+                                <option value="dessert">เบเกอรี่</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-columns">
+                        <div><label for="productLabel">ป้ายกำกับ</label><input id="productLabel" name="label" maxlength="30"></div>
+                        <div><label for="productImage">URL หรือพาธรูปภาพ</label><input id="productImage" name="image" type="text" maxlength="2048" placeholder="https://... หรือ /assets/tuna-sandwich.png" required></div>
+                    </div>
+                    <p class="form-error" id="productError" role="alert"></p>
+                    <div class="modal-actions">
+                        <button class="button button-light" id="cancelProductButton" type="button">ยกเลิก</button>
+                        <button class="button button-primary" type="submit">บันทึกเมนู</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
